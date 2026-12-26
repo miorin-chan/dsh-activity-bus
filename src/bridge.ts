@@ -31,7 +31,7 @@ export interface ActivityHubBridge<THub extends SidebarActivityHubV1 = SidebarAc
 /** Minimal Cordis scope returned by `ctx.inject(['sidebarActivityHub'], ...)`. */
 export interface ActivityInjectionScope {
   get(name: string): unknown
-  effect(execute: () => (() => void) | void, label?: string): unknown
+  effect(execute: () => () => void, label?: string): unknown
 }
 
 /** Minimal Cordis context capable of optional service injection. */
@@ -145,10 +145,10 @@ export function connectActivityHub<
     const candidate = scope.get(serviceName)
     if (!guard(candidate)) {
       if (options.onIncompatible === undefined) return
-      scope.effect(() => options.onIncompatible?.(candidate, scope), `${label} (incompatible)`)
+      scope.effect(() => options.onIncompatible?.(candidate, scope) ?? (() => {}), `${label} (incompatible)`)
       return
     }
-    scope.effect(() => options.onConnected(candidate, scope), label)
+    scope.effect(() => options.onConnected(candidate, scope) ?? (() => {}), label)
   })
 }
 

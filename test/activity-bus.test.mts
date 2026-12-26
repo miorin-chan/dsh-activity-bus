@@ -191,14 +191,15 @@ test('connectActivityHub routes compatible and incompatible services through sco
   let activeCleanup: (() => void) | undefined
 
   const ctx = {
-    inject(deps: string[], callback: (scope: { get(name: string): unknown; effect(fn: () => (() => void) | void, label?: string): unknown }) => void) {
+    inject(deps: string[], callback: (scope: { get(name: string): unknown; effect(fn: () => () => void, label?: string): unknown }) => void) {
       assert.deepEqual(deps, [ACTIVITY_HUB_SERVICE])
       callback({
         get: name => (name === ACTIVITY_HUB_SERVICE ? activeCandidate : undefined),
         effect(fn, label) {
           log.push(`effect:${label ?? ''}`)
           const cleanup = fn()
-          if (typeof cleanup === 'function') activeCleanup = cleanup
+          assert.equal(typeof cleanup, 'function')
+          activeCleanup = cleanup
         },
       })
     },
@@ -228,6 +229,15 @@ test('connectActivityHub routes compatible and incompatible services through sco
   })
   activeCleanup?.()
 
+  // Returning void from onConnected still supplies a callable no-op disposer to Cordis effect().
+  connectActivityHub(ctx, {
+    label: 'test: noop',
+    onConnected: () => {
+      log.push('connected-noop')
+    },
+  })
+  activeCleanup?.()
+
   assert.equal(connectActivityHub({}, { onConnected: () => {} }), undefined)
 
   assert.deepEqual(log, [
@@ -237,6 +247,8 @@ test('connectActivityHub routes compatible and incompatible services through sco
     'effect:test: hub',
     'connected',
     'disconnect-ok',
+    'effect:test: noop',
+    'connected-noop',
   ])
 })
 

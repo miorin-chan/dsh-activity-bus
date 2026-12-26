@@ -1,6 +1,6 @@
 {
   "name": "@miorin/dsh-activity-bus",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,

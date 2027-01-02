@@ -23,4 +23,4 @@ Package-specific rules for `@miorin/dsh-activity-bus`, supplementing the enclosi
   and keep `types: []` in `tsconfig.build.json`.
 - Published artifacts under `dist/` must contain zero runtime imports of `react`, `@deepseek-ai/*`,
   or `node:*`, and `.d.ts` files must not leak `@deepseek-ai/*` or `node:*` types.
-- Run `npm run check` (`build`, `typecheck`, `test:unit`, and `build.mts --check`) and `npm pack --dry-run`.
+- Run `pnpm run check` (`build`, `typecheck`, `test:unit`, and `build.mts --check`) and `pnpm pack --dry-run`.
